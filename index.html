@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora</title>
+  <style>
+    * { margin: 0; padding: 0; }
+    body { font-family: Arial, Helvetica, sans-serif; text-align: center; }
+    .fundo { height: 100vh; }
+
+    /* Tema escuro */
+    .dark-theme { background-image: linear-gradient(45deg, black, green); color: chartreuse; }
+    .dark-theme .calculadora { background-color: rgba(0, 0, 0, 0.8); }
+    .dark-theme .botao { background-color: rgb(31, 31, 31); color: chartreuse; }
+    .dark-theme .botao:hover { background-color: black; }
+    .dark-theme #resultado { background-color: chartreuse; color: black; }
+    .dark-theme #historico { background-color: rgba(0,0,0,0.6); color: chartreuse; }
+
+    /* Tema claro */
+    .light-theme { background-image: linear-gradient(45deg, white, lightblue); color: black; }
+    .light-theme .calculadora { background-color: rgba(255, 255, 255, 0.8); }
+    .light-theme .botao { background-color: #ddd; color: black; }
+    .light-theme .botao:hover { background-color: #bbb; }
+    .light-theme #resultado { background-color: white; color: black; }
+    .light-theme #historico { background-color: #f0f0f0; color: black; }
+
+    .calculadora {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 15px; padding: 15px;
+    }
+    .botao {
+      width: 50px; height: 50px; font-size: 25px;
+      cursor: pointer; margin: 3px; border: none;
+    }
+    #resultado {
+      width: 207px; height: 30px; margin: 5px auto;
+      text-align: right; padding: 5px; font-size: 20px;
+      border-radius: 5px;
+    }
+    #historico {
+      width: 207px; margin: 10px auto; text-align: left;
+      font-size: 14px; max-height: 100px; overflow-y: auto;
+      border-radius: 5px; padding: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="fundo dark-theme">
+    <h1>Solange Ferreira</h1>
+    <div class="calculadora">
+      <h1>Calculadora</h1>
+      <div id="resultado"></div>
+      <div id="historico"></div>
+      <table>
+        <tr>
+          <td><button class="botao" onclick="clean()">C</button></td>
+          <td><button class="botao" onclick="back()"><</button></td>
+          <td><button class="botao" onclick="insert('/')">/</button></td>
+          <td><button class="botao" onclick="insert('*')">X</button></td>
+        </tr>
+        <tr>
+          <td><button class="botao" onclick="insert('7')">7</button></td>
+          <td><button class="botao" onclick="insert('8')">8</button></td>
+          <td><button class="botao" onclick="insert('9')">9</button></td>
+          <td><button class="botao" onclick="insert('-')">-</button></td>
+        </tr>
+        <tr>
+          <td><button class="botao" onclick="insert('4')">4</button></td>
+          <td><button class="botao" onclick="insert('5')">5</button></td>
+          <td><button class="botao" onclick="insert('6')">6</button></td>
+          <td><button class="botao" onclick="insert('+')">+</button></td>
+        </tr>
+        <tr>
+          <td><button class="botao" onclick="insert('1')">1</button></td>
+          <td><button class="botao" onclick="insert('2')">2</button></td>
+          <td><button class="botao" onclick="insert('3')">3</button></td>
+          <td rowspan="2"><button class="botao" style="height:106px;" onclick="calcular()">=</button></td>
+        </tr>
+        <tr>
+          <td colspan="2"><button class="botao" style="width:106px;" onclick="insert('0')">0</button></td>
+          <td><button class="botao" onclick="insert('.')">.</button></td>
+        </tr>
+        <tr>
+          <td colspan="2"><button class="botao" style="width:100%;" onclick="toggleTheme()">🌙/☀️</button></td>
+          <td colspan="2"><button class="botao" style="width:100%;" onclick="limparHistorico()">🗑️ Histórico</button></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    function insert(num) {
+      var numero = document.getElementById('resultado').innerHTML;
+      document.getElementById('resultado').innerHTML = numero + num;
+    }
+
+    function clean() {
+      document.getElementById('resultado').innerHTML = "";
+    }
+
+    function back() {
+      var resultado = document.getElementById('resultado').innerHTML;
+      document.getElementById('resultado').innerHTML = resultado.substring(0, resultado.length - 1);
+    }
+
+    function calcular() {
+      var resultado = document.getElementById('resultado').innerHTML;
+      if (resultado) {
+        try {
+          var valor = eval(resultado);
+          document.getElementById('resultado').innerHTML = valor;
+          adicionarHistorico(resultado + " = " + valor);
+        } catch {
+          document.getElementById('resultado').innerHTML = "Erro";
+        }
+      } else {
+        document.getElementById('resultado').innerHTML = "Nada para calcular";
+      }
+    }
+
+    function adicionarHistorico(item) {
+      var historico = document.getElementById('historico');
+      historico.innerHTML += item + "<br>";
+    }
+
+    function limparHistorico() {
+      document.getElementById('historico').innerHTML = "";
+    }
+
+    function toggleTheme() {
+      const fundo = document.querySelector('.fundo');
+      if (fundo.classList.contains('dark-theme')) {
+        fundo.classList.remove('dark-theme');
+        fundo.classList.add('light-theme');
+      } else {
+        fundo.classList.remove('light-theme');
+        fundo.classList.add('dark-theme');
+      }
+    }
+
+    // Suporte ao teclado físico
+    document.addEventListener('keydown', function(event) {
+      const key = event.key;
+
+      if (!isNaN(key) || ['+', '-', '*', '/', '.'].includes(key)) {
+        insert(key);
+      }
+      if (key === 'Enter') {
+        calcular();
+      }
+      if (key === 'Backspace') {
+        back();
+      }
+      if (key.toLowerCase() === 'c') {
+        clean();
+      }
+      if (key.toLowerCase() === 'h') {
+        limparHistorico();
+      }
+    });
+
+    // Remover foco dos botões após clique (corrige bug do Enter repetir número)
+    document.querySelectorAll('.botao').forEach(botao => {
+      botao.addEventListener('click', function() {
+        this.blur();
+      });
+    });
+  </script>
+</body>
+</html>
+
+
+
